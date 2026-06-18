@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMOSolve — Final design prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bone:#F5F2EA; --bone2:#ECE7DA; --cream:#FCFBF6;
+    --olive:#284D2E; --emerald:#2F5E3A; --forest:#143A24;
+    --leaf:#6FB23F; --leaf-d:#5C9A30;
+    --clay:#C0683F;
+    --ink:#22241C; --muted:#5E5F50; --line:#E0DBCC;
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Hanken Grotesk",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bone2);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .phone{max-width:430px;margin:0 auto;background:var(--bone);position:relative;overflow:hidden}
+  .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--leaf-d)}
+  h1,h2{font-family:var(--serif);font-weight:500;line-height:1.06;letter-spacing:-.015em}
+  .num{font-family:var(--sans);font-weight:800;letter-spacing:-.03em}
+
+  /* ---- image placeholder (designed, not broken-box) ---- */
+  .ph{position:relative;overflow:hidden;background:
+       radial-gradient(120% 80% at 30% 20%, rgba(111,178,63,.16), transparent 60%),
+       linear-gradient(150deg,#D9E2CC,#C3D2B2 55%,#A9BE93);
+       display:flex;align-items:flex-end}
+  .ph.dark{background:radial-gradient(120% 90% at 70% 20%, rgba(111,178,63,.22), transparent 55%),linear-gradient(150deg,#26402b,#15301d)}
+  .ph .glyph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.32}
+  .ph .glyph svg{width:46px;height:46px;stroke:#fff;fill:none;stroke-width:1.4}
+  .ph .cap{position:relative;z-index:2;font-size:10px;letter-spacing:.04em;color:rgba(255,255,255,.92);background:rgba(20,40,30,.42);backdrop-filter:blur(2px);padding:5px 9px;margin:9px;border-radius:7px;font-weight:500}
+
+  /* ---- bar ---- */
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;position:sticky;top:0;background:rgba(245,242,234,.9);backdrop-filter:blur(8px);z-index:30;border-bottom:1px solid var(--line)}
+  .logo{font-family:var(--serif);font-weight:600;font-size:18px}
+  .logo b{color:var(--leaf-d);font-weight:600}
+  .navcta{font-size:12.5px;font-weight:700;color:#fff;background:var(--emerald);padding:9px 15px;border-radius:40px;text-decoration:none}
+
+  /* ---- HERO (image-led) ---- */
+  .hero{position:relative}
+  .hero .ph{height:430px;align-items:flex-start}
+  .hero .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,40,30,.15) 0%,rgba(20,40,30,.05) 35%,rgba(20,40,30,.78) 100%);z-index:3}
+  .hero .htext{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:0 22px 28px;color:#fff}
+  .hero .eyebrow{color:#BFE49C}
+  .hero h1{color:#fff;font-size:38px;margin-top:12px}
+  .hero h1 em{font-style:italic;color:#CDEBAE}
+  .hero .stat{display:flex;align-items:baseline;gap:9px;margin-top:16px}
+  .hero .stat .n{font-size:46px;color:#fff}
+  .hero .stat .t{font-size:14px;color:#E5EAD9;max-width:200px;line-height:1.3}
+  .hero .stat .t b{color:#CDEBAE}
+  /* CTA */
+  .cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--leaf);color:#10240f;font-weight:800;font-size:15.5px;padding:17px 24px;border-radius:14px;border:none;cursor:pointer;text-decoration:none;width:100%;transition:transform .15s,filter .15s}
+  .cta:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .cta.dark{background:var(--emerald);color:#fff}
+  .cta .arrow{transition:transform .15s}
+  .cta:hover .arrow{transform:translateX(3px)}
+  .hero .cta{margin-top:20px}
+  .hero .free{display:block;text-align:center;color:#C7D2BC;font-size:12px;margin-top:9px}
+
+  /* ---- trust strip ---- */
+  .strip{display:flex;justify-content:space-around;align-items:center;background:var(--cream);padding:18px 14px;border-bottom:1px solid var(--line)}
+  .strip .item{text-align:center}
+  .strip .item .n{font-size:21px;color:var(--emerald)}
+  .strip .item .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+  .strip .sep{width:1px;height:30px;background:var(--line)}
+
+  /* ---- generic section ---- */
+  .sec{padding:56px 22px}
+  .sec h2{font-size:30px}
+  .sec h2 em{font-style:italic;color:var(--leaf-d)}
+  .sec .lead{font-size:15px;color:var(--muted);margin-top:13px;max-width:330px}
+  .center{text-align:center}
+  .center .lead{margin-left:auto;margin-right:auto}
+
+  /* ---- DOCTOR FOLD (the reframe, image-carried) ---- */
+  .doc-fold{background:var(--forest);color:#fff;padding:0}
+  .doc-fold .ph{height:340px}
+  .doc-fold .body{padding:34px 22px 46px}
+  .doc-fold .eyebrow{color:var(--leaf)}
+  .doc-fold h2{color:#fff;font-size:31px;margin-top:14px}
+  .doc-fold h2 em{font-style:italic;color:#CDEBAE}
+  .doc-fold .quote{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.5;color:#E7ECDE;margin-top:24px;padding-left:18px;border-left:2px solid var(--leaf)}
+  .doc-fold .sig{display:flex;align-items:center;gap:12px;margin-top:20px}
+  .doc-fold .sig .av{width:46px;height:46px;border-radius:50%;flex:none;overflow:hidden}
+  .doc-fold .sig .nm{font-weight:700;font-size:14px}
+  .doc-fold .sig .rl{font-size:11.5px;color:#9DB89F}
+
+  /* ---- symptoms converge ---- */
+  .symp .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:26px}
+  .scard{background:var(--cream);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .scard .ph{height:96px}
+  .scard .txt{padding:13px 14px 16px}
+  .scard .t{font-family:var(--serif);font-weight:600;font-size:15px}
+  .scard .d{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+  .converge{margin-top:18px;background:var(--olive);color:#fff;border-radius:18px;padding:22px;text-align:center}
+  .converge .t{font-family:var(--serif);font-size:19px;line-height:1.3}
+  .converge .t b{color:#CDEBAE;font-style:italic}
+
+  /* ---- program steps (image per step) ---- */
+  .prog{background:var(--cream)}
+  .pstep{display:flex;gap:16px;align-items:center;padding:14px 0}
+  .pstep+.pstep{border-top:1px solid var(--line)}
+  .pstep .pic{flex:none;width:84px;height:84px;border-radius:16px;overflow:hidden}
+  .pstep .pic .ph{height:100%}
+  .pstep .n{font-size:12px;font-weight:800;color:var(--leaf-d);letter-spacing:.05em}
+  .pstep .t{font-family:var(--serif);font-weight:600;font-size:17px;margin-top:3px}
+  .pstep .d{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+  .appshot{margin-top:26px;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+  .appshot .ph{height:200px}
+
+  /* ---- DIAL ---- */
+  .dial{background:linear-gradient(180deg,#E7EEDC,var(--bone))}
+  .sel{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+  .sel button{border:1.5px solid var(--line);background:var(--cream);border-radius:12px;padding:11px 15px;font-weight:600;font-size:13px;cursor:pointer;font-family:var(--sans);color:var(--ink);transition:.15s}
+  .sel button[aria-selected="true"]{background:var(--emerald);color:#fff;border-color:var(--emerald)}
+  .gauge{margin-top:24px;background:var(--cream);border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 14px 34px rgba(20,40,30,.07)}
+  .gauge .arc{position:relative;width:210px;height:114px;margin:0 auto 4px}
+  .gauge svg{width:210px;height:114px;overflow:visible}
+  .gauge .pct{position:absolute;left:0;right:0;bottom:0;font-size:48px;color:var(--emerald)}
+  .gauge .pct small{font-size:20px}
+  .gauge .gl{font-size:14px;color:var(--ink);margin-top:8px;font-weight:500;min-height:42px;line-height:1.4}
+  .gauge .gt{font-size:11px;color:var(--leaf-d);letter-spacing:.03em;margin-top:4px;font-weight:600}
+  #fill{transition:stroke-dashoffset .55s cubic-bezier(.4,0,.2,1)}
+  .dial .micro{font-size:10.5px;color:var(--muted);text-align:center;margin-top:15px;line-height:1.5}
+
+  /* ---- before/after proof ---- */
+  .ba .row{display:flex;gap:13px;overflow-x:auto;margin-top:24px;padding-bottom:8px;scroll-snap-type:x mandatory}
+  .ba .row::-webkit-scrollbar{height:0}
+  .bacard{flex:0 0 252px;scroll-snap-align:start;background:var(--cream);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .bacard .pair{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+  .bacard .pair .ph{height:140px}
+  .bacard .pair .lbl{position:absolute;top:8px;left:8px;z-index:3;font-size:9px;font-weight:800;letter-spacing:.08em;background:rgba(255,255,255,.92);color:var(--emerald);padding:3px 7px;border-radius:30px}
+  .bacard .txt{padding:14px 15px 16px}
+  .bacard .tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--leaf-d);background:#EBF2E2;padding:4px 9px;border-radius:30px}
+  .bacard .stars{color:var(--leaf-d);font-size:12px;margin-top:9px;letter-spacing:2px}
+  .bacard q{display:block;font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.5;margin-top:7px;color:var(--ink)}
+  .bacard .nm{font-weight:700;font-size:12px;margin-top:10px}
+  .bacard .ty{font-size:11px;color:var(--muted)}
+
+  /* ---- specialists ---- */
+  .docs{background:var(--cream)}
+  .docrow{display:flex;gap:14px;overflow-x:auto;margin-top:24px;padding-bottom:8px;scroll-snap-type:x mandatory}
+  .docrow::-webkit-scrollbar{height:0}
+  .dcard{flex:0 0 224px;scroll-snap-align:start;background:var(--bone);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .dcard .ph{height:188px}
+  .dcard .txt{padding:16px}
+  .dcard .nm{font-family:var(--serif);font-weight:600;font-size:17px}
+  .dcard .rl{font-size:12px;color:var(--muted);margin-top:2px}
+  .dcard .meta{display:flex;gap:18px;margin-top:13px}
+  .dcard .meta .v{font-weight:800;font-size:15px;color:var(--emerald)}
+  .dcard .meta .k{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .dcard .av{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--leaf-d);margin-top:12px;font-weight:600}
+  .dcard .av:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--leaf)}
+  .dcard .cta{margin-top:13px;padding:11px;font-size:13px}
+
+  /* ---- research band ---- */
+  .research{position:relative;color:#fff}
+  .research .ph{position:absolute;inset:0;height:100%}
+  .research .ph .cap{display:none}
+  .research .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,58,36,.86),rgba(20,58,36,.94));z-index:2}
+  .research .inner{position:relative;z-index:3;padding:50px 22px}
+  .research .eyebrow{color:var(--leaf)}
+  .research h2{color:#fff;font-size:25px;margin-top:11px}
+  .research .pg{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:24px}
+  .research .pb{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:18px}
+  .research .pb .n{font-size:29px;color:var(--leaf)}
+  .research .pb .l{font-size:11.5px;color:#D4E2CB;margin-top:4px}
+
+  /* ---- price ---- */
+  .price .card{background:var(--olive);color:#fff;border-radius:22px;padding:26px;margin-top:8px}
+  .price .from{font-size:12px;color:#BFD5B0;letter-spacing:.03em;font-weight:600}
+  .price .amt{font-size:38px;margin-top:5px}
+  .price .amt small{font-size:14px;color:#BFD5B0;font-weight:400}
+  .price ul{list-style:none;margin-top:16px}
+  .price li{font-size:13.5px;color:#E7ECDE;padding:6px 0 6px 24px;position:relative}
+  .price li:before{content:"✓";position:absolute;left:0;color:var(--leaf);font-weight:800}
+  .price .note{font-size:11px;color:#A9BE9E;margin-top:14px;line-height:1.5}
+
+  /* ---- faq ---- */
+  details{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:16px 17px;margin-top:11px}
+  summary{font-weight:700;font-size:14.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  summary::-webkit-details-marker{display:none}
+  summary .pl{color:var(--leaf-d);font-size:20px;font-weight:400;flex:none;transition:transform .2s}
+  details[open] summary .pl{transform:rotate(45deg)}
+  details p{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.55}
+
+  /* ---- closing CTA ---- */
+  .close{position:relative;color:#fff;text-align:center}
+  .close .ph{position:absolute;inset:0;height:100%}
+  .close .ph .cap{display:none}
+  .close .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,40,30,.55),rgba(20,40,30,.85));z-index:2}
+  .close .inner{position:relative;z-index:3;padding:60px 22px}
+  .close h2{color:#fff;font-size:30px}
+  .close h2 em{font-style:italic;color:#CDEBAE}
+  .close .cta{margin-top:24px}
+  .close .free{display:block;color:#C7D2BC;font-size:12px;margin-top:10px}
+
+  /* ---- footer ---- */
+  .foot{background:var(--ink);color:#9A9B8C;padding:32px 22px;text-align:center}
+  .foot .logo{color:#fff;font-size:20px;margin-bottom:12px}
+  .foot .logo b{color:var(--leaf)}
+  .foot p{font-size:11px;line-height:1.6;color:#85867a}
+
+  .sticky{position:sticky;bottom:0;background:rgba(245,242,234,.93);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:11px 20px;z-index:40}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="bar">
+    <div class="logo">Kapiva <b>PMOSolve</b></div>
+    <a class="navcta" href="#cta">Free consult</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="ph" style="height:430px">
+      <span class="glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+      <span class="cap">HERO — confident woman, warm natural light, looking forward (not sad). 3:4</span>
+    </div>
+    <div class="overlay"></div>
+    <div class="htext">
+      <div class="eyebrow">The 100-day PCOS protocol</div>
+      <h1>Tried everything<br>for PCOS?<br><em>Fix the root cause.</em></h1>
+      <div class="stat">
+        <span class="num n">8 in 10</span>
+        <span class="t">women report <b>real improvement</b> by day 100*</span>
+      </div>
+      <a class="cta" href="#cta">Start with a free consultation <span class="arrow">→</span></a>
+      <span class="free">Doctor-led · no payment today</span>
+    </div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <div class="strip">
+    <div class="item"><div class="num n">13,000+</div><div class="l">Women treated</div></div>
+    <div class="sep"></div>
+    <div class="item"><div class="num n">100+</div><div class="l">Research papers</div></div>
+    <div class="sep"></div>
+    <div class="item"><div class="num n">4.7★</div><div class="l">Google rating</div></div>
+  </div>
+
+  <!-- DOCTOR FOLD: the reframe, carried by her portrait -->
+  <section class="doc-fold">
+    <div class="ph dark" style="height:340px">
+      <span class="glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+      <span class="cap">DOCTOR PORTRAIT — Dr. Lekha in clinic, warm, mid-conversation, white coat. 4:3</span>
+    </div>
+    <div class="body">
+      <div class="eyebrow">The root cause</div>
+      <h2>It was never five problems. It's <em>one imbalance.</em></h2>
+      <div class="quote">“Women see four specialists for four symptoms. Almost always it's one hormonal imbalance. Fix that, and the rest follow — I've watched it for thousands of patients.”</div>
+      <div class="sig">
+        <div class="av ph"><span class="cap" style="display:none"></span></div>
+        <div>
+          <div class="nm">Dr. Lekha R.</div>
+          <div class="rl">Women's Health Specialist · 14 yrs</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYMPTOMS converge -->
+  <section class="sec symp center">
+    <div class="eyebrow">What PCOS feels like</div>
+    <h2>Four symptoms.<br><em>One thing</em> driving them.</h2>
+    <div class="grid" style="text-align:left">
+      <div class="scard"><div class="ph"><span class="cap">Weight / mirror</span></div><div class="txt"><div class="t">Stubborn weight</div><div class="d">Insulin resistance traps fat storage.</div></div></div>
+      <div class="scard"><div class="ph"><span class="cap">Skin / acne</span></div><div class="txt"><div class="t">Acne &amp; hair</div><div class="d">High androgens trigger breakouts.</div></div></div>
+      <div class="scard"><div class="ph"><span class="cap">Tired / mood</span></div><div class="txt"><div class="t">Mood &amp; energy</div><div class="d">Unregulated cortisol drives stress.</div></div></div>
+      <div class="scard"><div class="ph"><span class="cap">Calendar</span></div><div class="txt"><div class="t">Irregular cycles</div><div class="d">Hormone levels stay unstable.</div></div></div>
+    </div>
+    <div class="converge">
+      <div class="t">All of it traces back to <b>one hormonal imbalance.</b></div>
+    </div>
+  </section>
+
+  <!-- PROGRAM -->
+  <section class="sec prog">
+    <div class="eyebrow">How we fix it</div>
+    <h2>Your <em>100-day</em> plan</h2>
+    <p class="lead">A guided arc that adapts to how your body responds — not a one-time pill.</p>
+    <div style="margin-top:22px">
+      <div class="pstep">
+        <div class="pic"><div class="ph"><span class="cap" style="display:none"></span></div></div>
+        <div><div class="n">STEP 1</div><div class="t">Map your PCOS type</div><div class="d">A one-on-one consult pinpoints your sub-type and triggers.</div></div>
+      </div>
+      <div class="pstep">
+        <div class="pic"><div class="ph"><span class="cap" style="display:none"></span></div></div>
+        <div><div class="n">STEP 2</div><div class="t">A plan built for you</div><div class="d">Formulations, diet &amp; lifestyle matched to your markers.</div></div>
+      </div>
+      <div class="pstep">
+        <div class="pic"><div class="ph"><span class="cap" style="display:none"></span></div></div>
+        <div><div class="n">STEP 3</div><div class="t">Track &amp; fine-tune</div><div class="d">Weekly check-ins; we adjust as your numbers move.</div></div>
+      </div>
+      <div class="pstep">
+        <div class="pic"><div class="ph"><span class="cap" style="display:none"></span></div></div>
+        <div><div class="n">STEP 4</div><div class="t">Review &amp; sustain</div><div class="d">Measure real markers at 3 months, then maintenance.</div></div>
+      </div>
+    </div>
+    <div class="appshot"><div class="ph"><span class="cap">APP / PLAN SCREEN — personalised dashboard mockup, check-in calendar. 16:9</span></div></div>
+  </section>
+
+  <!-- DIAL -->
+  <section class="sec dial">
+    <div class="eyebrow">What to expect</div>
+    <h2>Pick your symptom.<br>See your <em>100-day</em> outlook.</h2>
+    <p class="lead">Doctor-reported improvement among women who completed the program.</p>
+    <div class="sel" role="tablist">
+      <button role="tab" aria-selected="true" onclick="dial(this,'acne')">Acne &amp; skin</button>
+      <button role="tab" aria-selected="false" onclick="dial(this,'weight')">Weight</button>
+      <button role="tab" aria-selected="false" onclick="dial(this,'cycle')">Cycles</button>
+      <button role="tab" aria-selected="false" onclick="dial(this,'mood')">Mood</button>
+    </div>
+    <div class="gauge">
+      <div class="arc">
+        <svg viewBox="0 0 210 114">
+          <path d="M12 104 A93 93 0 0 1 198 104" fill="none" stroke="#E0DBCC" stroke-width="14" stroke-linecap="round"/>
+          <path id="fill" d="M12 104 A93 93 0 0 1 198 104" fill="none" stroke="#2F5E3A" stroke-width="14" stroke-linecap="round" stroke-dasharray="292" stroke-dashoffset="76"/>
+        </svg>
+        <div class="pct" id="d-pct">74<small>%</small></div>
+      </div>
+      <div class="gl" id="d-label">saw clearer skin within 100 days</div>
+      <div class="gt">✓ reported at the 3-month review</div>
+    </div>
+    <p class="micro">Reflects women who completed the full protocol. Your specialist sets realistic expectations for your case on the consult.</p>
+  </section>
+
+  <!-- BEFORE / AFTER -->
+  <section class="sec ba">
+    <div class="eyebrow">Transformations</div>
+    <h2>13,000+ women rewrote<br>their <em>PCOS story.</em></h2>
+    <p class="lead">Find the one that sounds like yours.</p>
+    <div class="row">
+      <div class="bacard">
+        <div class="pair">
+          <div class="ph" style="position:relative"><span class="lbl">BEFORE</span><span class="cap">acne — before</span></div>
+          <div class="ph" style="position:relative"><span class="lbl">AFTER</span><span class="cap">acne — after</span></div>
+        </div>
+        <div class="txt"><span class="tag">Acne &amp; skin</span><div class="stars">★★★★★</div><q>“I tried everything but my acne kept coming back. It's finally stayed clear.”</q><div class="nm">Taahira K</div><div class="ty">Insulin-resistant PCOS</div></div>
+      </div>
+      <div class="bacard">
+        <div class="pair">
+          <div class="ph" style="position:relative"><span class="lbl">BEFORE</span><span class="cap">weight — before</span></div>
+          <div class="ph" style="position:relative"><span class="lbl">AFTER</span><span class="cap">weight — after</span></div>
+        </div>
+        <div class="txt"><span class="tag">Weight</span><div class="stars">★★★★★</div><q>“The weight moved once we fixed the insulin side, not just the calories.”</q><div class="nm">Suchitra G</div><div class="ty">Metabolic PCOS</div></div>
+      </div>
+      <div class="bacard">
+        <div class="pair">
+          <div class="ph" style="position:relative"><span class="lbl">BEFORE</span><span class="cap">cycle — before</span></div>
+          <div class="ph" style="position:relative"><span class="lbl">AFTER</span><span class="cap">cycle — after</span></div>
+        </div>
+        <div class="txt"><span class="tag">Cycles</span><div class="stars">★★★★☆</div><q>“My periods were anyone's guess. Now I can plan my month.”</q><div class="nm">Ritika S</div><div class="ty">Lean PCOS</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECIALISTS -->
+  <section class="sec docs">
+    <div class="eyebrow">Your care team</div>
+    <h2>The specialists who'll<br>treat <em>you.</em></h2>
+    <p class="lead">Real Ayurvedic gynaecologists — 3 lakh+ consultations between them.</p>
+    <div class="docrow">
+      <div class="dcard">
+        <div class="ph"><span class="cap">Dr. Kalpana — portrait, clinic. 1:1</span></div>
+        <div class="txt">
+          <div class="nm">Dr. Kalpana D.</div>
+          <div class="rl">Ayurvedic Gynaecologist</div>
+          <div class="meta"><div><div class="v">16 yrs</div><div class="k">Experience</div></div><div><div class="v">16,250</div><div class="k">Consults</div></div></div>
+          <div class="av">Available today · 5:45 pm</div>
+          <a class="cta dark" href="#cta">Book with Dr. Kalpana</a>
+        </div>
+      </div>
+      <div class="dcard">
+        <div class="ph"><span class="cap">Dr. Preethi — portrait, clinic. 1:1</span></div>
+        <div class="txt">
+          <div class="nm">Dr. Preethi J.</div>
+          <div class="rl">Ayurvedic Gynaecologist</div>
+          <div class="meta"><div><div class="v">14 yrs</div><div class="k">Experience</div></div><div><div class="v">15,972</div><div class="k">Consults</div></div></div>
+          <div class="av">Available today · 6:30 pm</div>
+          <a class="cta dark" href="#cta">Book with Dr. Preethi</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESEARCH band (image bg) -->
+  <section class="research">
+    <div class="ph"><span class="cap"></span></div>
+    <div class="veil"></div>
+    <div class="inner">
+      <div class="eyebrow">Backed by research</div>
+      <h2>Proven where it counts.</h2>
+      <div class="pg">
+        <div class="pb"><div class="num n">8/10</div><div class="l">report improvement at 100 days*</div></div>
+        <div class="pb"><div class="num n">100+</div><div class="l">research papers</div></div>
+        <div class="pb"><div class="num n">13,000+</div><div class="l">women treated</div></div>
+        <div class="pb"><div class="num n">SAFE</div><div class="l">tested clean of heavy metals</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICE -->
+  <section class="sec price">
+    <div class="eyebrow">Straightforward pricing</div>
+    <h2>What it costs</h2>
+    <div class="card">
+      <div class="from">THE 100-DAY PROTOCOL, FROM</div>
+      <div class="amt num">₹X,XXX <small>/ program</small></div>
+      <ul>
+        <li>4 expert consultations + weekly check-ins</li>
+        <li>Personalised formulations, delivered</li>
+        <li>Monthly follow-up &amp; plan fine-tuning</li>
+        <li>Maintenance plan after day 100</li>
+      </ul>
+      <p class="note">Exact plan and price confirmed on your free consultation, after a specialist reviews your reports. Nothing charged before then.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" style="padding-top:0">
+    <div class="eyebrow">The questions we hear most</div>
+    <h2 style="margin-top:11px">Before you book</h2>
+    <div style="margin-top:18px">
+      <details open><summary>How much do I pay? <span class="pl">+</span></summary><p>The full 100-day program starts from ₹X,XXX. Your exact plan is built and priced on your free consultation, after a specialist reviews your reports. Nothing is charged before that.</p></details>
+      <details><summary>How does the program work? <span class="pl">+</span></summary><p>Free consult + short quiz. Your specialist identifies your PCOS sub-type and builds a phase-wise plan. Prescription on WhatsApp, kit at your door, weekly check-ins across 100 days.</p></details>
+      <details><summary>Does this work for PCOS? <span class="pl">+</span></summary><p>It targets the root hormonal imbalance rather than masking symptoms, so results hold while you stay on plan. A maintenance regimen after 100 days keeps them steady.</p></details>
+      <details><summary>How long until results? <span class="pl">+</span></summary><p>Many women notice early shifts within weeks; the 3-month review measures the full change against your starting markers.</p></details>
+    </div>
+  </section>
+
+  <!-- CLOSING CTA -->
+  <section class="close" id="cta">
+    <div class="ph"></div>
+    <div class="veil"></div>
+    <div class="inner">
+      <div class="eyebrow" style="color:#BFE49C">Start today</div>
+      <h2>Your PCOS has<br>one root cause.<br><em>Let's fix it.</em></h2>
+      <a class="cta" href="#">Start with a free consultation <span class="arrow">→</span></a>
+      <span class="free">No payment today · 20-min call with a specialist</span>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div class="logo">Kapiva <b>PMOSolve</b></div>
+    <p>A doctor-led program for PCOS · 1800-274-2575 · info@kapiva.in<br>Results vary by individual. Not a substitute for emergency medical care.</p>
+  </div>
+
+  <div class="sticky">
+    <a class="cta" href="#cta">Start with a free consultation <span class="arrow">→</span></a>
+  </div>
+</div>
+
+<script>
+  var ddata={
+    acne:{p:74,l:'saw clearer skin within 100 days'},
+    weight:{p:68,l:'saw steady weight loss without crash dieting'},
+    cycle:{p:71,l:'returned to a more regular cycle'},
+    mood:{p:77,l:'reported steadier energy and calmer moods'}
+  };
+  function dial(el,key){
+    document.querySelectorAll('.sel button').forEach(function(s){s.setAttribute('aria-selected','false')});
+    el.setAttribute('aria-selected','true');
+    var d=ddata[key];
+    document.getElementById('d-pct').innerHTML=d.p+'<small>%</small>';
+    document.getElementById('d-label').textContent=d.l;
+    document.getElementById('fill').setAttribute('stroke-dashoffset',292*(1-d.p/100));
+  }
+  document.getElementById('fill').setAttribute('stroke-dashoffset',292*(1-74/100));
+</script>
+</body>
+</html>
